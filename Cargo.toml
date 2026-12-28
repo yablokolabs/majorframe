@@ -1,0 +1,30 @@
+[package]
+name = "majorframe"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "Apache-2.0"
+description = "A processor scheduler for virtax: tenants share a host by weight, whatever they fork, and a machine can be guaranteed time"
+repository = "https://github.com/yablokolabs/majorframe"
+publish = false
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+libbpf-rs = "0.28"
+libc = "0.2"
+prost = "0.14"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "net", "rt", "signal", "time"] }
+toml = "0.9"
+tonic = "0.14"
+tonic-prost = "0.14"
+virtax = "0.1.25"
+
+[build-dependencies]
+cc = "1"
+libbpf-cargo = "0.28"
+
+[lints.clippy]
+all = "warn"

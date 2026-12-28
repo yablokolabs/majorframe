@@ -1,0 +1,12 @@
+# Every line here may be left out; these are the defaults, but for the weights.
+
+# The machine label whose value says which tenant a machine belongs to.
+tenant_label = "tenant"
+# The machine label that guarantees a machine time, such as 5ms/20ms: 5 ms of a processor in every 20.
+guarantee_label = "majorframe.guarantee"
+# The part of the processors that guarantees never promise. The host's own work goes before machines.
+host_share = 0.1
+
+# Tenants due more or less than the others, who have 100.
+[weights]
+# acme = 200

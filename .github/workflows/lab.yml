@@ -1,0 +1,39 @@
+name: lab
+# Installs virtax on GitHub's own runners and measures everything the README says. Run it by hand, also in a fork.
+on: { workflow_dispatch: { inputs: { what: { description: "JSON list of lab scripts", default: "[\"shares\", \"guarantee\", \"steady\", \"demo\"]" } } } }
+permissions: { contents: read, actions: read }
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache@v5
+        with: { path: "~/.cargo/registry\ntarget", key: "build-${{ hashFiles('Cargo.lock', 'build.rs') }}" }
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq clang llvm libbpf-dev libelf-dev zlib1g-dev pkg-config >/dev/null
+          rustup toolchain install 1.100 --profile minimal -c rustfmt && rustup default 1.100
+      - run: cargo build --release --locked
+      - uses: actions/upload-artifact@v6
+        with: { name: majorframe, path: target/release/majorframe, retention-days: 1 }
+  measure:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 25
+    strategy: { fail-fast: false, matrix: { what: "${{ fromJSON(inputs.what) }}" } }
+    name: ${{ matrix.what }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Room for virtax, which wants 20 GiB free
+        run: for d in /usr/local/lib/android /usr/share/dotnet /opt/hostedtoolcache/CodeQL /usr/share/swift /opt/ghc /usr/local/.ghcup; do sudo rm -rf $d & done; wait
+      - name: Install virtax
+        run: |
+          bash lab/up.sh > up.log 2>&1 || { tail -50 up.log; exit 1; }
+          grep ::add-mask up.log
+      - name: Take the build, once it is there
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          for i in $(seq 60); do gh run download ${{ github.run_id }} -n majorframe -D target/release 2>/dev/null && break; sleep 5; done
+          chmod +x target/release/majorframe
+      - run: bash lab/${{ matrix.what }}.sh
+      - if: failure()
+        run: cat mf.log; sudo dmesg | grep -v audit | tail -30
