@@ -27,7 +27,7 @@ b                        16     100   0.98  ████████████
 a/db                      1     100   0.55  ███████                   28.2%      <4 ms  419/419 at 5ms/20ms
 ```
 
-[A video of two minutes](docs/majorframe.mp4) shows it run on virtax.
+[A video of under three minutes](docs/majorframe.mp4) shows it run on virtax.
 
 ## What it does
 
@@ -49,13 +49,8 @@ partition has its time in every *major frame*, whatever the others do.
 
 ## How it works
 
-```
- virtax control ──labels──▶ majorframe (agent) ──whose VMM is whose, weights, guarantees──▶ BPF maps
-                               ▲        ▲                                                       │
-              which machine is this?    └── a VMM started / was given a machine ── tracepoint   ▼
-                               │                                                     scheduler (sched_ext)
-                        virtax-vmm, virtax-vmm, virtax-vmm … ◀──────── who runs next, and for how long
-```
+![The agent learns from virtax whose machine each VMM runs, and writes shares and guarantees to BPF maps. The scheduler in
+the kernel reads them and picks which thread each processor runs.](docs/architecture.png)
 
 **The scheduler** ([majorframe.bpf.c](src/bpf/majorframe.bpf.c)) keeps one queue for each partition. When a processor is
 free it takes two decisions: which partition, and then which of its threads, the one that has run the least. It picks the
@@ -170,5 +165,8 @@ CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER=sudo cargo test --test kernel -- --
 ## What is new
 
 All of it was written for the virtax holiday hackathon, in December 2026.
+
+The video's voice is synthetic ([Kokoro](https://github.com/hexgrad/kokoro)), and its music was made for it. The diagram
+follows [diagram-design](https://github.com/cathrynlavery/diagram-design).
 
 [Apache-2.0](LICENSE-APACHE); what runs in the kernel (`src/bpf`) is under that or [GPL-2.0](LICENSE-GPL), as you choose.
